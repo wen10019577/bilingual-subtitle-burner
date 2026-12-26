@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `--export-zh` / `--export-en`: write each language as a standalone SRT
+  track for platforms that take separate subtitle tracks (e.g. YouTube),
+  alongside the burned-in bilingual version.
+- README preview image.
+
 ## 0.1.0
 
 - Initial release, extracted from a daily bilingual English-learning video

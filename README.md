@@ -8,6 +8,8 @@ production for 150+ published episodes. The layout is the one that survived
 real viewer feedback: over busy artwork, plain subtitles disappear, so both
 lines sit on a semi-transparent black backing.
 
+![Burned-in bilingual subtitles: gold Chinese on top, highlighted English at the bottom](docs/preview.jpg)
+
 - **Chinese line on top**, bold gold, large enough to read on a phone
 - **English line at the bottom**, white
 - **Target phrases highlighted** in orange, so learners spot the pattern
@@ -78,6 +80,7 @@ bilingual-subtitle-burner episode.srt -o episode.ass \
 | `--check-cmap` | off | Fail if any CJK character is missing from `--zh-font-path` |
 | `--burn` / `--burn-output` | — | Burn subtitles into a video with ffmpeg |
 | `--fonts-dir` | — | Font directory passed to ffmpeg/libass |
+| `--export-zh` / `--export-en` | — | Also write each language as a standalone SRT track (e.g. for YouTube) |
 
 Without `--zh-font-path` / `--en-font-path`, line widths are estimated per
 character. Passing real font files is recommended: proportional Latin fonts

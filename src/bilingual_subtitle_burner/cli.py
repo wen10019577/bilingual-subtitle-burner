@@ -16,7 +16,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .core import Style, build_ass, burn, check_cmap, parse_srt
+from .core import Style, build_ass, burn, check_cmap, parse_srt, split_srt
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -56,6 +56,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="output video for --burn")
     p.add_argument("--fonts-dir",
                    help="directory with fonts for ffmpeg/libass when burning")
+    p.add_argument("--export-zh", metavar="SRT",
+                   help="also write the Chinese lines as a standalone SRT "
+                        "track (e.g. for YouTube)")
+    p.add_argument("--export-en", metavar="SRT",
+                   help="also write the English lines as a standalone SRT "
+                        "track (e.g. for YouTube)")
     args = p.parse_args(argv)
 
     srt_path = Path(args.srt)
@@ -102,6 +108,11 @@ def main(argv: list[str] | None = None) -> int:
           f"{stats['dialogue_lines']} dialogue lines, "
           f"{stats['highlights']} highlights, "
           f"{stats['rewrapped_lines']} lines re-wrapped")
+
+    for lang, path in (("zh", args.export_zh), ("en", args.export_en)):
+        if path:
+            Path(path).write_text(split_srt(cues, lang), encoding="utf-8")
+            print(f"wrote {lang} subtitle track {path}")
 
     if args.burn:
         if not args.burn_output:

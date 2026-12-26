@@ -254,6 +254,28 @@ def check_cmap(cues: list[Cue], font_path: str, index: int = 0) -> list[str]:
     return [ch for ch in chars if ord(ch) not in cmap]
 
 
+def split_srt(cues: list[Cue], lang: str) -> str:
+    """Export one language as its own SRT track.
+
+    Platforms such as YouTube take separate subtitle tracks per language,
+    while the burned-in version uses both at once. ``lang`` is "zh" or "en".
+    Cues without a line in that language are skipped and numbering is
+    regenerated.
+    """
+    if lang not in ("zh", "en"):
+        raise ValueError(f"lang must be 'zh' or 'en', got {lang!r}")
+    blocks: list[str] = []
+    for cue in cues:
+        lines = cue.zh_lines if lang == "zh" else cue.en_lines
+        if not lines:
+            continue
+        blocks.append(
+            f"{len(blocks) + 1}\n{cue.start} --> {cue.end}\n"
+            + "\n".join(lines)
+        )
+    return "\n\n".join(blocks) + ("\n" if blocks else "")
+
+
 def burn(video: str, ass_path: str, output: str,
          fonts_dir: str | None = None) -> None:
     """Burn an ASS file into a video with ffmpeg (libass)."""

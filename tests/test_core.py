@@ -5,7 +5,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from bilingual_subtitle_burner.core import (
-    Measurer, Style, build_ass, highlight, parse_srt, wrap_english,
+    Measurer, Style, build_ass, highlight, parse_srt, split_srt,
+    wrap_english,
 )
 
 SAMPLE = """1
@@ -89,6 +90,22 @@ class BuildAssTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             build_ass(cues, Style(), [])
+
+
+class SplitSrtTest(unittest.TestCase):
+    def test_exports_single_language_tracks(self):
+        cues = parse_srt(SAMPLE)
+        zh = split_srt(cues, "zh")
+        en = split_srt(cues, "en")
+        self.assertIn("我到公司要40分钟", zh)
+        self.assertNotIn("It takes me", zh)
+        self.assertIn("It takes me 40 minutes", en)
+        self.assertNotIn("我到公司", en)
+        self.assertTrue(zh.startswith("1\n00:00:01,000 --> 00:00:04,500"))
+
+    def test_rejects_unknown_language(self):
+        with self.assertRaises(ValueError):
+            split_srt(parse_srt(SAMPLE), "fr")
 
 
 if __name__ == "__main__":
