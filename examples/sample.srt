@@ -1,0 +1,14 @@
+1
+00:00:01,000 --> 00:00:04,500
+我到公司要40分钟
+It takes me 40 minutes to get to work.
+
+2
+00:00:05,000 --> 00:00:08,500
+这需要时间，急不来
+It takes time, so do not rush it.
+
+3
+00:00:09,000 --> 00:00:13,000
+我每天花40分钟通勤
+I spend 40 minutes commuting every day.
