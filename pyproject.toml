@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bilingual-subtitle-burner"
+version = "0.1.0"
+description = "Turn a bilingual (Chinese/English) SRT into a styled ASS subtitle file and burn it into a video"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Yuliang Wen" }]
+keywords = ["subtitles", "srt", "ass", "bilingual", "ffmpeg", "cjk"]
+dependencies = ["Pillow>=9"]
+
+[project.optional-dependencies]
+cmap = ["fonttools>=4"]
+
+[project.scripts]
+bilingual-subtitle-burner = "bilingual_subtitle_burner.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
