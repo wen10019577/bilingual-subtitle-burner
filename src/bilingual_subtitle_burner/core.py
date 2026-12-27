@@ -30,6 +30,7 @@ TIMING_RE = re.compile(
 
 HIGHLIGHT_OPEN = "{\\c&H0B82F5&\\b1}"   # orange #F5820B, bold (ASS BGR order)
 HIGHLIGHT_CLOSE = "{\\c&HFFFFFF&\\b0}"  # back to white, normal weight
+ASS_LINE_BREAK = "\\N"  # ASS hard line break inside one dialogue event
 
 
 @dataclass
@@ -221,12 +222,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if cue.zh_lines:
             events.append(
                 f"Dialogue: 0,{_ass_time(cue.start)},{_ass_time(cue.end)},"
-                f"Top,,0,0,0,,{'\\N'.join(cue.zh_lines)}"
+                f"Top,,0,0,0,,{ASS_LINE_BREAK.join(cue.zh_lines)}"
             )
         if rendered:
             events.append(
                 f"Dialogue: 0,{_ass_time(cue.start)},{_ass_time(cue.end)},"
-                f"Bottom,,0,0,0,,{'\\N'.join(rendered)}"
+                f"Bottom,,0,0,0,,{ASS_LINE_BREAK.join(rendered)}"
             )
     stats = {
         "cues": len(cues),
