@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bilingual-subtitle-burner"
-version = "0.1.0"
+version = "0.2.0"
 description = "Turn a bilingual (Chinese/English) SRT into a styled ASS subtitle file and burn it into a video"
 readme = "README.md"
 license = { text = "MIT" }

@@ -1,9 +1,10 @@
 """Bilingual (Chinese/English) subtitle builder and burner."""
 
 from .core import (
-    Cue, Style, build_ass, burn, check_cmap, parse_srt, split_srt,
+    PRESETS, Cue, Style, build_ass, burn, check_cmap, parse_srt,
+    split_srt, validate_cues,
 )
 
-__version__ = "0.1.0"
-__all__ = ["Cue", "Style", "build_ass", "burn", "check_cmap", "parse_srt",
-           "split_srt", "__version__"]
+__version__ = "0.2.0"
+__all__ = ["PRESETS", "Cue", "Style", "build_ass", "burn", "check_cmap",
+           "parse_srt", "split_srt", "validate_cues", "__version__"]

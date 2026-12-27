@@ -16,7 +16,9 @@ import argparse
 import sys
 from pathlib import Path
 
-from .core import Style, build_ass, burn, check_cmap, parse_srt, split_srt
+from . import __version__
+from .core import (PRESETS, Style, build_ass, burn, check_cmap, parse_srt,
+                   split_srt, validate_cues)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -33,10 +35,24 @@ def main(argv: list[str] | None = None) -> int:
                    help="English phrase to highlight in orange; repeatable")
     p.add_argument("--highlight-file",
                    help="text file with one highlight phrase per line")
-    p.add_argument("--width", type=int, default=1280)
-    p.add_argument("--height", type=int, default=720)
-    p.add_argument("--font-size", type=int, default=64)
-    p.add_argument("--margin", type=int, default=60)
+    p.add_argument("--version", action="version",
+                   version=f"%(prog)s {__version__}")
+    p.add_argument("--preset", choices=sorted(PRESETS), default="landscape",
+                   help="canvas preset: landscape 1280x720 (default), "
+                        "vertical 1080x1920 with the English line lifted "
+                        "clear of short-video platform UI, square 1080x1080; "
+                        "explicit size flags override the preset")
+    p.add_argument("--width", type=int)
+    p.add_argument("--height", type=int)
+    p.add_argument("--font-size", type=int)
+    p.add_argument("--margin", type=int)
+    p.add_argument("--top-margin", type=int,
+                   help="px from the top edge to the Chinese line")
+    p.add_argument("--bottom-margin", type=int,
+                   help="px from the bottom edge to the English line")
+    p.add_argument("--check", action="store_true",
+                   help="warn about overlapping, empty, or single-language "
+                        "cues before writing output")
     p.add_argument("--zh-font-name", default="Noto Sans CJK SC")
     p.add_argument("--en-font-name", default="ZCOOL XiaoWei")
     p.add_argument("--zh-font-path",
@@ -89,9 +105,21 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         print("cmap check: all CJK characters present in font")
 
+    if args.check:
+        for warning in validate_cues(cues):
+            print(f"warning: {warning}", file=sys.stderr)
+
+    preset = PRESETS[args.preset]
     style = Style(
-        width=args.width, height=args.height, font_size=args.font_size,
-        margin=args.margin, zh_font_name=args.zh_font_name,
+        width=args.width or preset["width"],
+        height=args.height or preset["height"],
+        font_size=args.font_size or preset["font_size"],
+        margin=args.margin or preset["margin"],
+        top_margin=(args.top_margin if args.top_margin is not None
+                    else preset["top_margin"]),
+        bottom_margin=(args.bottom_margin if args.bottom_margin is not None
+                       else preset["bottom_margin"]),
+        zh_font_name=args.zh_font_name,
         en_font_name=args.en_font_name, zh_font_path=args.zh_font_path,
         en_font_path=args.en_font_path, zh_font_index=args.zh_font_index,
         en_font_index=args.en_font_index,

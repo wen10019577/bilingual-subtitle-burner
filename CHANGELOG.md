@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- Canvas presets: `--preset landscape|vertical|square`. The vertical preset
+  (1080x1920) lifts the English line clear of short-video platform UI;
+  `--top-margin` / `--bottom-margin` tune placement directly.
+- `--check`: warn about overlapping, empty, or single-language cues before
+  rendering; `validate_cues()` is exported for library use.
+- `--version` flag.
+- Fixed Python 3.10 compatibility (CI now green on 3.10 and 3.12).
 - `--export-zh` / `--export-en`: write each language as a standalone SRT
   track for platforms that take separate subtitle tracks (e.g. YouTube),
   alongside the burned-in bilingual version.

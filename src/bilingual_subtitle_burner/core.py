@@ -53,6 +53,10 @@ class Style:
     en_font_path: str | None = None
     zh_font_index: int = 0            # TTC face index, if zh_font_path is a TTC
     en_font_index: int = 0
+    top_margin: int = 40              # px from the top edge (Chinese line)
+    bottom_margin: int = 45           # px from the bottom edge (English line);
+                                      # raise it to clear platform UI on
+                                      # vertical video (captions, buttons)
 
     @property
     def max_line_width(self) -> int:
@@ -189,8 +193,8 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Top, {style.zh_font_name}, {style.font_size}, &H0000CCFF, &H00FFFFFF, &H80000000, &H00000000, -1, 0, 0, 0, 100, 100, 0, 0, 3, 6, 0, 8, {style.margin}, {style.margin}, 40, 1
-Style: Bottom, {style.en_font_name}, {style.font_size}, &H00FFFFFF, &H00D8D2C8, &H80000000, &H00000000, 1, 0, 0, 0, 100, 100, 0, 0, 3, 6, 0, 2, {style.margin}, {style.margin}, 45, 1
+Style: Top, {style.zh_font_name}, {style.font_size}, &H0000CCFF, &H00FFFFFF, &H80000000, &H00000000, -1, 0, 0, 0, 100, 100, 0, 0, 3, 6, 0, 8, {style.margin}, {style.margin}, {style.top_margin}, 1
+Style: Bottom, {style.en_font_name}, {style.font_size}, &H00FFFFFF, &H00D8D2C8, &H80000000, &H00000000, 1, 0, 0, 0, 100, 100, 0, 0, 3, 6, 0, 2, {style.margin}, {style.margin}, {style.bottom_margin}, 1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -290,3 +294,49 @@ def burn(video: str, ass_path: str, output: str,
         "-c:a", "copy", output,
     ]
     subprocess.run(cmd, check=True)
+
+
+# Canvas presets matching the formats bilingual creators actually publish.
+# The vertical preset lifts the English line well clear of the caption and
+# button overlays short-video platforms draw over the bottom of the frame.
+PRESETS: dict[str, dict] = {
+    "landscape": {"width": 1280, "height": 720, "font_size": 64,
+                  "margin": 60, "top_margin": 40, "bottom_margin": 45},
+    "vertical": {"width": 1080, "height": 1920, "font_size": 58,
+                 "margin": 56, "top_margin": 120, "bottom_margin": 340},
+    "square": {"width": 1080, "height": 1080, "font_size": 58,
+               "margin": 56, "top_margin": 64, "bottom_margin": 120},
+}
+
+
+def _seconds(srt_time: str) -> float:
+    h, m, rest = srt_time.split(":")
+    sec, ms = rest.split(",")
+    return int(h) * 3600 + int(m) * 60 + int(sec) + int(ms) / 1000
+
+
+def validate_cues(cues: list[Cue]) -> list[str]:
+    """Sanity-check parsed cues; return human-readable warnings.
+
+    Catches the mistakes that otherwise surface only after burning:
+    cues that end before they start, overlapping cues, empty cues, and
+    cues missing one of the two languages.
+    """
+    warnings: list[str] = []
+    prev_end: float | None = None
+    for i, cue in enumerate(cues, 1):
+        start, end = _seconds(cue.start), _seconds(cue.end)
+        if end <= start:
+            warnings.append(f"cue {i}: ends at or before it starts "
+                            f"({cue.start} --> {cue.end})")
+        if prev_end is not None and start < prev_end:
+            warnings.append(f"cue {i}: overlaps the previous cue "
+                            f"(starts {cue.start})")
+        if not cue.zh_lines and not cue.en_lines:
+            warnings.append(f"cue {i}: empty")
+        elif not cue.zh_lines:
+            warnings.append(f"cue {i}: no Chinese line")
+        elif not cue.en_lines:
+            warnings.append(f"cue {i}: no English line")
+        prev_end = max(prev_end or 0.0, end)
+    return warnings

@@ -67,11 +67,24 @@ bilingual-subtitle-burner episode.srt -o episode.ass \
     --burn raw.mp4 --burn-output final.mp4
 ```
 
+Vertical video (Douyin/TikTok/Reels) uses a preset that lifts the English
+line clear of the caption and button overlays platforms draw over the bottom
+of the frame; `--check` warns about overlapping or single-language cues
+before you render:
+
+```bash
+bilingual-subtitle-burner episode.srt --preset vertical --check \
+    --highlight-file highlights.txt --burn raw.mp4 --burn-output final.mp4
+```
+
 ## Options
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--width` / `--height` | 1280 / 720 | Video resolution the ASS is authored for |
+| `--preset` | landscape | `landscape` 1280x720, `vertical` 1080x1920 (English lifted clear of platform UI), `square` 1080x1080 |
+| `--width` / `--height` | preset | Video resolution the ASS is authored for; overrides the preset |
+| `--top-margin` / `--bottom-margin` | preset | Pixels from the top/bottom edge to the Chinese/English line |
+| `--check` | off | Warn about overlapping, empty, or single-language cues |
 | `--font-size` | 64 | Subtitle font size; lines wrap instead of shrinking |
 | `--margin` | 60 | Left/right margin in pixels |
 | `--zh-font-name` / `--en-font-name` | Noto Sans CJK SC / ZCOOL XiaoWei | Font names written into the ASS styles |

@@ -5,8 +5,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from bilingual_subtitle_burner.core import (
-    Measurer, Style, build_ass, highlight, parse_srt, split_srt,
-    wrap_english,
+    PRESETS, Measurer, Style, build_ass, highlight, parse_srt, split_srt,
+    validate_cues, wrap_english,
 )
 
 SAMPLE = """1
@@ -106,6 +106,29 @@ class SplitSrtTest(unittest.TestCase):
     def test_rejects_unknown_language(self):
         with self.assertRaises(ValueError):
             split_srt(parse_srt(SAMPLE), "fr")
+
+
+class PresetAndValidateTest(unittest.TestCase):
+    def test_vertical_preset_lifts_english_clear_of_platform_ui(self):
+        preset = PRESETS["vertical"]
+        self.assertEqual((preset["width"], preset["height"]), (1080, 1920))
+        self.assertGreaterEqual(preset["bottom_margin"], 300)
+        ass, _ = build_ass(parse_srt(SAMPLE), Style(**preset))
+        self.assertIn("PlayResX: 1080", ass)
+        self.assertIn(f", {preset['bottom_margin']}, 1", ass)
+
+    def test_validate_flags_overlap_and_missing_language(self):
+        cues = parse_srt(
+            "1\n00:00:01,000 --> 00:00:04,000\n中文\nEnglish.\n\n"
+            "2\n00:00:03,000 --> 00:00:05,000\nOnly English here.\n\n"
+            "3\n00:00:06,000 --> 00:00:06,000\n中文\nEnglish.\n")
+        warnings = validate_cues(cues)
+        self.assertTrue(any("overlaps" in w for w in warnings))
+        self.assertTrue(any("no Chinese" in w for w in warnings))
+        self.assertTrue(any("ends at or before" in w for w in warnings))
+
+    def test_validate_clean_sample(self):
+        self.assertEqual(validate_cues(parse_srt(SAMPLE)), [])
 
 
 if __name__ == "__main__":
